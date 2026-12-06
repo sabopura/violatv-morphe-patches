@@ -7,14 +7,41 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.packageMetadata
 import io.github.sabopura.violatv.hooks.Ledger
 import io.github.sabopura.violatv.hooks.writeApplied
+import io.github.sabopura.violatv.registry.Feature
+import io.github.sabopura.violatv.registry.Registry
 
-/** The one Twitch build ViolaTV supports until 1.0.0 (decided 2026-11-24). */
+/**
+ * A Twitch version ViolaTV supports, and the features that don't work on it because Twitch's code there differs
+ * from what their targets find. The newest version leaves nothing out.
+ */
+class TwitchVersion(val version: String, val leftOut: List<Feature> = listOf()) {
+    /** What Morphe Manager shows beside the version: the features this version goes without, by their settings titles. */
+    val description: String?
+        get() = leftOut.filterNot { it.internal }.takeIf { it.isNotEmpty() }?.let { features ->
+            "Works without: " + features.joinToString(", ") { it.title.en } + ". Every feature works on ${supportedTwitch.first().version}."
+        }
+}
+
+/**
+ * The Twitch versions ViolaTV supports, newest first (S2, 2026-11-29): the newest Twitch and the one before it, so a
+ * viewer can stay on the version they have while Twitch updates. Morphe Manager recommends the newest and offers the
+ * other with the features it goes without; the app's settings and report name the same ones. Gate S2 patches each
+ * version and fails when what is left out there differs from [TwitchVersion.leftOut].
+ */
+val supportedTwitch = listOf(
+    TwitchVersion("32.2.0"),
+    // 32.1.0 has none of the places these hook (S4): its start screen does the step after routing inline, so there is
+    // no method to run once; a chat row's text gets no key listener; and the saved quality is read through a store
+    // method that React Native's theatre and a settings migration share.
+    TwitchVersion("32.1.0", listOf(Registry.startScreen, Registry.defaultQuality)),
+)
+
 internal val TWITCH = Compatibility(
     name = "Twitch",
     packageName = "tv.twitch.android.app",
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x9146FF,
-    targets = listOf(AppTarget(version = "32.2.0")),
+    targets = supportedTwitch.map { AppTarget(version = it.version, description = it.description) },
 )
 
 /**
