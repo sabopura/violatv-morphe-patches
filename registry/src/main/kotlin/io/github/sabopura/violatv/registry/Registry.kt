@@ -2036,8 +2036,8 @@ object Registry {
                 "おすすめのライブとライブのタブです（3 つとも隠すと、フォロー中のライブだけが残ります）。",
         ),
         doesNot = Text(
-            "On the Home you get signed in (one of Twitch's newer screens), only Continue Watching and offline channels go.",
-            "ログインしたときのホーム（Twitch の新しい画面）では、「視聴を続ける」とオフラインのチャンネルだけが消えます。",
+            "On Twitch's newer Home screen (the one phones get), only Continue Watching and offline channels go.",
+            "Twitch の新しいホーム画面（端末で出る画面）では、「視聴を続ける」とオフラインのチャンネルだけが消えます。",
         ),
         searchTerms = Text("Continue Watching, Stories, recaps, Recommended, Live tab", "視聴を続ける、続きから見る、ストーリー、まとめ、おすすめ、ライブのタブ"),
         destinations = listOf(),
@@ -2058,17 +2058,17 @@ object Registry {
         group = Group.INTERFACE,
         title = Text("Hide channels and categories from recommendations", "おすすめからチャンネル・カテゴリを隠す"),
         does = Text(
-            "On the Home you get signed in, leaves the channels you list out of Home's feed and the pages of a category, and " +
+            "On Twitch's newer Home screen (the one phones get), leaves the channels you list out of Home's feed and the pages of a category, and " +
                 "the categories you list out of Home's feed.",
-            "ログインしたときのホームで、リストのチャンネルをフィードとカテゴリのページに、" +
+            "Twitch の新しいホーム画面（端末で出る画面）で、リストのチャンネルをフィードとカテゴリのページに、" +
                 "リストのカテゴリをフィードに出しません。",
         ),
         doesNot = Text(
-            "Search, channel pages and the channels you follow stay as they are, as does Home when you are signed out. " +
+            "Search, channel pages and the channels you follow stay as they are, as does the older Home screen (for example on tablets). " +
                 "A category's own page shows that category. The lists start empty; letter case and an @ in " +
                 "front of a name don't matter, and a category can be written as its name or as it is in its link " +
                 "(Just Chatting or just-chatting).",
-            "検索、チャンネルのページ、フォロー中のチャンネルは変えません。ログインしていないときのホームも変えません。" +
+            "検索、チャンネルのページ、フォロー中のチャンネルは変えません。古いホーム画面（タブレットなど）も変えません。" +
                 "カテゴリのページには、そのカテゴリが出ます。リストは最初は空です。大文字と小文字、名前の前の @ は区別しません。" +
                 "カテゴリは、名前か、リンクの中の書き方（Just Chatting か just-chatting）で書きます。",
         ),
@@ -2199,9 +2199,9 @@ object Registry {
             "ホームのクリップのタブと、チャンネルのページのクリップのタブを隠します。",
         ),
         doesNot = Text(
-            "Clip links still open, and a channel page opened for a clip keeps its tab. Twitch's newer screens (the Home you get signed in and some channel pages) keep theirs.",
+            "Clip links still open, and a channel page opened for a clip keeps its tab. Twitch's newer screens (Home on phones and some channel pages) keep theirs.",
             "クリップのリンクはこれまでどおり開きます。クリップを見るために開いたチャンネルのページでは、タブを残します。" +
-                "Twitch の新しい画面（ログインしたときのホームと一部のチャンネルのページ）では、タブは残ります。",
+                "Twitch の新しい画面（端末のホームや一部のチャンネルのページ）では、タブは残ります。",
         ),
         destinations = listOf(),
         control = Control.SWITCH,

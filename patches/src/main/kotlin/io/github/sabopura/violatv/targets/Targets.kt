@@ -1304,7 +1304,7 @@ val playerSettingsSheet = Target(
     ),
 )
 
-/** The video's gesture listener: its long press, which reads where the finger is. */
+/** The video's gesture listener: its long press, which reads where the finger is (not a generic view's performLongClick). */
 val videoLongPress = Target(
     "playback.video_long_press",
     Fingerprint(
@@ -1312,11 +1312,17 @@ val videoLongPress = Target(
         returnType = "V",
         parameters = listOf("Landroid/view/MotionEvent;"),
         custom = { method, classDef ->
-            classDef.superclass == "Landroid/view/GestureDetector\$SimpleOnGestureListener;" && method.implementation?.instructions?.any {
-                ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
-                    r.definingClass == "Landroid/view/MotionEvent;" && r.name == "getX" && r.parameterTypes.isEmpty()
+            classDef.superclass == "Landroid/view/GestureDetector\$SimpleOnGestureListener;" &&
+                classDef.methods.any { it.name == "onFling" } &&
+                classDef.methods.any { it.name == "onSingleTapConfirmed" } &&
+                method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
+                        r.definingClass == "Landroid/view/MotionEvent;" && r.name == "getX" && r.parameterTypes.isEmpty()
+                    } == true
+                } == true &&
+                method.implementation?.instructions?.none {
+                    ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "performLongClick"
                 } == true
-            } == true
         },
     ),
 )
@@ -1618,13 +1624,24 @@ val theatrePictureInPicture = Target(
     ),
 )
 
-/** Expo's haptics' one method that plays a pattern on the phone's vibrator: every notice and tap of React Native's screens. */
+/** Expo's haptics: V1's single void method calling createWaveform (through 32.2.0), or V2's HapticsModule.notificationAsync (32.3.0+). */
 val expoHapticsPlay = Target(
     "interface.expo_haptics_play",
     Fingerprint(
-        returnType = "V",
-        parameters = listOf("L"),
-        filters = listOf(methodCall(definingClass = "Landroid/os/VibrationEffect;", name = "createWaveform", parameters = listOf("[J", "[I", "I"))),
+        custom = { method, classDef ->
+            val v1 = method.returnType == "V" && method.parameterTypes.size == 1 &&
+                method.parameterTypes[0].startsWith("L") &&
+                method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { r ->
+                        r.definingClass == "Landroid/os/VibrationEffect;" && r.name == "createWaveform" &&
+                            r.parameterTypes == listOf("[J", "[I", "I")
+                    } == true
+                } == true
+            val v2 = classDef.type == "Lexpo/modules/haptics/HapticsModule;" &&
+                method.name == "notificationAsync" && method.returnType == "Ljava/lang/Object;" &&
+                method.parameterTypes.size == 2
+            v1 || v2
+        },
     ),
 )
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+For Twitch 32.3.0 and 32.2.0, with every feature working on both. Twitch 32.1.0 is no longer in the declared versions (ViolaTV supports the latest Twitch and the one before it).
+
 ## 1.1.0
 
 For Twitch 32.2.0, and now 32.1.0 too (without "Don't wait long at the start screen" and "Start videos at a set quality").

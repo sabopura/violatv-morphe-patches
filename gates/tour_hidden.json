@@ -54,7 +54,7 @@
     },
     "interface.hide_clips": {
       "rules": [
-        {"name": "clips-tab", "screens": ["home*", "channel.home"], "texts": ["Clips", "クリップ"]}
+        {"name": "clips-tab", "screens": ["channel.home"], "texts": ["Clips", "クリップ"]}
       ]
     },
     "interface.hide_home_sections": {

@@ -29,9 +29,9 @@ public final class QuietHaptics {
         }
     }
 
-    /** Whether [pattern]'s kind is ticked: a notice when [notices] (type to pattern) holds it, a tap otherwise. */
+    /** Whether [pattern]'s kind is ticked: a notice when [notices] is null (Expo V2 notificationAsync) or holds [pattern], a tap otherwise. */
     static boolean skips(Object pattern, Map<?, ?> notices) {
-        boolean notice = pattern != null && notices != null && notices.containsValue(pattern);
+        boolean notice = notices == null || (pattern != null && notices.containsValue(pattern));
         return Settings.checked(notice ? Features.CHECK_INTERFACE_QUIET_HAPTICS_NOTICES : Features.CHECK_INTERFACE_QUIET_HAPTICS_TAPS);
     }
 

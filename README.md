@@ -141,7 +141,7 @@ At the top of the settings, three rows each turn several features on in one tap.
 - **Tidy the bottom bar** (off by default): Hides what you tick on the bottom bar: the Create button and the tabs' labels, each on its own.
 - **Stop Twitch's own vibrations** (off by default): Stops the vibrations Twitch's newer screens (such as the Home you get signed in) make with the phone's vibrator, which Android's touch vibration setting can't turn off, each on its own: the buzz when you claim channel points, tap a button or pick an item there; and its success and error buzzes.
 - **Hide parts of Home** (off by default): Hides the parts of Home you tick, each on its own: Continue Watching and offline channels; Stories and stream recaps; the recommended live channels and the Live tab (with all three, the live channels you follow are what is left).
-- **Hide channels and categories from recommendations**: On the Home you get signed in, leaves the channels you list out of Home's feed and the pages of a category, and the categories you list out of Home's feed.
+- **Hide channels and categories from recommendations**: On Twitch's newer Home screen (the one phones get), leaves the channels you list out of Home's feed and the pages of a category, and the categories you list out of Home's feed.
 - **Sort the live channels you follow**: On the Home you get signed in, puts the live channels you follow in the order you choose, your favorite channels first, in the Following tab and the row of channels you follow at the top of the feed.
 - **Open channels from the app icon**: Touch and hold ViolaTV's icon to open a channel from the list below in one tap. Android can also put each one on the home screen as an icon of its own: hold it in that menu and drag it out.
 - **Tidy up Continue Watching** (off by default): On the Home you get signed in, leaves videos out of Continue Watching, in the Following tab and the feed's card: the videos you have watched to the end (to their last 3%, or last 2 minutes if that is longer) and the videos you list.
@@ -206,7 +206,7 @@ At the top of the settings, three rows each turn several features on in one tap.
 
 - To keep the official Twitch app installed next to it, also turn on **Separate app** and **App name and icon** (both are off by default).
 - ViolaTV's settings are in Twitch's settings under **ViolaTV**, and in Android's app info.
-- Supported Twitch versions: **32.2.0** (every feature); **32.1.0** also works, without Don't wait long at the start screen and Start videos at a set quality.
+- Supported Twitch versions: **32.3.0** (every feature); **32.2.0** also works, with every feature.
 
 ## Reporting a problem
 

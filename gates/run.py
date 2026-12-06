@@ -167,7 +167,7 @@ def art_gates(out):
 
 
 EXTENSION_CLASSES = ROOT / "extensions" / "extension" / "build" / "intermediates" / "javac" / "debug" / "compileDebugJavaWithJavac" / "classes"
-TWITCH_APKM = os.environ.get("VIOLATV_TWITCH_APKM", str(ROOT.parent / "violatv-apks" / "twitch" / "twitch-32.2.0-3202006.apkm"))
+TWITCH_APKM = os.environ.get("VIOLATV_TWITCH_APKM", str(ROOT.parent / "violatv-apks" / "twitch" / "twitch-32.3.0-3203006.apkm"))
 
 
 def app_gates(out, env, gradlew):

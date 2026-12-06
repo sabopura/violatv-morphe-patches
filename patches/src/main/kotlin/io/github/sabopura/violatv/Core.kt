@@ -29,11 +29,8 @@ class TwitchVersion(val version: String, val leftOut: List<Feature> = listOf()) 
  * version and fails when what is left out there differs from [TwitchVersion.leftOut].
  */
 val supportedTwitch = listOf(
+    TwitchVersion("32.3.0"),
     TwitchVersion("32.2.0"),
-    // 32.1.0 has none of the places these hook (S4): its start screen does the step after routing inline, so there is
-    // no method to run once; a chat row's text gets no key listener; and the saved quality is read through a store
-    // method that React Native's theatre and a settings migration share.
-    TwitchVersion("32.1.0", listOf(Registry.startScreen, Registry.defaultQuality)),
 )
 
 internal val TWITCH = Compatibility(

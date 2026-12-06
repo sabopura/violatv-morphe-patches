@@ -230,15 +230,30 @@ val layoutPatch = bytecodePatch(name = Group.INTERFACE.patchName, description = 
         // The favorite channels are looked at by a job of ViolaTV's own (watchManifestPatch), scheduled from the app's start.
         applyFeature(Registry.watch) { startWithApp() }
         applyFeature(Registry.quietHaptics) {
-            // Expo's haptics play every pattern through one method, called only by the module's own functions
-            // (notificationAsync, impactAsync, selectionAsync); its notice types are a public static map in the
-            // class that looks a type up. React Native's Vibration plays Twitch's "impact" taps.
+            // Through 32.2.0 (Expo V1), one void method plays every pattern and a static map holds the notice types.
+            // From 32.3.0 (Expo V2), HapticsModule splits notices (notificationAsync) and taps (impactAsync,
+            // selectionAsync, performHapticsAsync) into suspend functions whose coroutine callers ignore the
+            // non-SUSPENDED result and return Unit.INSTANCE.
             val play = find(expoHapticsPlay).method
-            val table = find(expoHapticsNotices).method.definingClass
-            val notices = classDefBy(table).fields.singleOrNull { it.type == "Ljava/util/Map;" && AccessFlags.STATIC.isSet(it.accessFlags) }
-                ?: throw PatchException("Expo's notice types are not one static map")
-            bridge(Ext(QUIET_HAPTICS, "noticeTypes"), "$table->${notices.name}:Ljava/util/Map;")
-            hook(play, Hook.SkipIf(Ext(QUIET_HAPTICS, "expo"), listOf(Arg.Param(0)), Result.Void))
+            if (play.returnType == "V") {
+                val table = find(expoHapticsNotices).method.definingClass
+                val notices = classDefBy(table).fields.singleOrNull { it.type == "Ljava/util/Map;" && AccessFlags.STATIC.isSet(it.accessFlags) }
+                    ?: throw PatchException("Expo's notice types are not one static map")
+                bridge(Ext(QUIET_HAPTICS, "noticeTypes"), "$table->${notices.name}:Ljava/util/Map;")
+                hook(play, Hook.SkipIf(Ext(QUIET_HAPTICS, "expo"), listOf(Arg.Param(0)), Result.Void))
+            } else {
+                val methods = mutableClassDefBy(play.definingClass).methods
+                val impact = methods.singleOrNull { it.name == "impactAsync" && it.returnType == "Ljava/lang/Object;" && it.parameterTypes.size == 2 }
+                    ?: throw PatchException("Expo HapticsModule has no single impactAsync")
+                val selection = methods.singleOrNull { it.name == "selectionAsync" && it.returnType == "Ljava/lang/Object;" && it.parameterTypes.size == 1 }
+                    ?: throw PatchException("Expo HapticsModule has no single selectionAsync")
+                val perform = methods.singleOrNull { it.name == "performHapticsAsync" && it.returnType == "Ljava/lang/Object;" && it.parameterTypes.size == 2 }
+                    ?: throw PatchException("Expo HapticsModule has no single performHapticsAsync")
+                hook(play, Hook.SkipIf(Ext(QUIET_HAPTICS, "expo"), listOf(Arg.Param(0)), Result.Null))
+                hook(impact, Hook.SkipIf(Ext(QUIET_HAPTICS, "vibration"), listOf(), Result.Null))
+                hook(selection, Hook.SkipIf(Ext(QUIET_HAPTICS, "vibration"), listOf(), Result.Null))
+                hook(perform, Hook.SkipIf(Ext(QUIET_HAPTICS, "vibration"), listOf(), Result.Null))
+            }
             for (vibrate in listOf(reactNativeVibrate, reactNativeVibratePattern)) {
                 hook(find(vibrate).method, Hook.SkipIf(Ext(QUIET_HAPTICS, "vibration"), listOf(), Result.Void))
             }

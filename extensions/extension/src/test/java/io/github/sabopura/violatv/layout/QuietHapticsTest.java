@@ -43,7 +43,7 @@ public class QuietHapticsTest {
     @Test
     public void onSkipsTapsAndNoticesByTheirChecks() {
         Switches.set(Features.INTERFACE_QUIET_HAPTICS, true);
-        // The bridge reads no table here, so every pattern counts as a tap's.
+        // Without a bridged V1 table (Expo V2 notificationAsync), expo() is always a notice.
         assertTrue(QuietHaptics.expo(SUCCESS));
         assertTrue(QuietHaptics.vibration());
         assertTrue(QuietHaptics.skips(SUCCESS, NOTICES));
@@ -51,6 +51,8 @@ public class QuietHapticsTest {
 
         Switches.tick(Features.CHECK_INTERFACE_QUIET_HAPTICS_NOTICES, false);
         assertFalse(QuietHaptics.skips(SUCCESS, NOTICES));
+        assertFalse(QuietHaptics.skips(SUCCESS, null));
+        assertFalse(QuietHaptics.expo(SUCCESS));
         assertTrue(QuietHaptics.skips(LIGHT, NOTICES));
         assertTrue(QuietHaptics.skips(null, NOTICES));
 
@@ -58,8 +60,8 @@ public class QuietHapticsTest {
         Switches.tick(Features.CHECK_INTERFACE_QUIET_HAPTICS_TAPS, false);
         assertTrue(QuietHaptics.skips(SUCCESS, NOTICES));
         assertFalse(QuietHaptics.skips(LIGHT, NOTICES));
-        assertFalse(QuietHaptics.skips(LIGHT, null));
-        assertFalse(QuietHaptics.expo(LIGHT));
+        assertTrue(QuietHaptics.skips(SUCCESS, null));
+        assertTrue(QuietHaptics.expo(SUCCESS));
         assertFalse(QuietHaptics.vibration());
     }
 
