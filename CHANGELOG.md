@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+For Twitch 32.3.0 and 32.2.0, with every feature working on both.
+
+- Chat translation: translate live chat messages on long-press or automatically, using Google Translate by default (no account needed), or on-device translation, DeepL, or MyMemory. Choose from five display formats with a live preview in settings, and long-press a replaced message to switch back to the original.
+- Chat tools: search recent messages in the stream (keeping live chat badges, emotes, and colors), load messages sent before you joined, pin the streamer's messages in a bar, gather reactions into a top strip in fast chats, and keep personal notes on chatters.
+- Chat reading: highlight mentions, show full replies or hide reply headers, hide watch streak pop-ups and celebrations, resize emotes, badges, and GIFs, and keep the keyboard open after sending.
+- Display and fixes: hide the Follow button above chat, show the ViolaTV icon throughout startup when using App name and icon, hide the Try Ad-Free button on the new profile screen, and fix hide switches when installed as a separate app.
+
 ## 1.1.1
 
 For Twitch 32.3.0 and 32.2.0, with every feature working on both. Twitch 32.1.0 is no longer in the declared versions (ViolaTV supports the latest Twitch and the one before it).
