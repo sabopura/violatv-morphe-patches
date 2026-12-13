@@ -2063,6 +2063,26 @@ object Registry {
         onMismatch = Mismatch.SKIP,
     )
 
+    val ignoreCutout = Feature(
+        id = "playback.ignore_cutout",
+        group = Group.PLAYBACK,
+        title = Text("Use the camera cutout area in landscape", "横向きでカメラの切り欠きまで使う"),
+        does = Text(
+            "Removes the black bar beside the camera cutout in landscape streams, including when chat sits next to the video, without cropping the picture.",
+            "横向きの配信で、カメラの切り欠きの横に入る黒い帯をなくします。チャットを横に並べているときも効き、映像の上下は切りません。",
+        ),
+        doesNot = Text(
+            "Upright, in picture in picture and in split screen, Twitch's own cutout margin stays. Buttons or chat near the camera hole can sit under it.",
+            "縦向き、ピクチャーインピクチャー、分割画面では元のままです。カメラの穴の近くにあるボタンやチャットの一部が穴に重なることがあります。",
+        ),
+        destinations = listOf(),
+        control = Control.SWITCH,
+        defaultOn = false,
+        restart = Restart.NONE,
+        onMismatch = Mismatch.SKIP,
+        searchTerms = Text("camera hole, notch, punch hole, black bar", "カメラホール、ノッチ、パンチホール、黒い帯"),
+    )
+
     val fillScreen = Feature(
         id = "playback.fill_screen",
         group = Group.PLAYBACK,
@@ -3383,7 +3403,7 @@ object Registry {
     )
 
     val features: List<Feature> = listOf(selfRepair, separateApp, pushNotifications, notificationCheck, settingsScreen, settingsRow, health, updateNotice, nativePlayer, startScreen,
-        adId, recentSearches, cleanLinks, backgroundAudio, audioOnly, adServer, usageReports, linkTracking, crashReports, anrWatchdog, comscore, experimentRefresh, engage, surveys, nielsen, nextVideo, feedAutoplay, updatePrompts, shippedScreens, channelPoints, defaultQuality, latency, upsells, upsellsSignup, webPageErrors, signedOut, chatLook, chatImageSize, chatFilters, recentMessages, mentions, streamerNotes, fullReplies, keepKeyboard, messageMenu, translate, chatSearch, userNotes, chatLayers, drops, danmaku, danmakuButton, danmakuTranslate, thirdPartyEmotes, stitchedAds, clientVideoAds, coverStreamAds, exactCounts, matureWarning, raids, amoled, nocturne, clearStage, streamTint, readableNames, nocturneCompose, nocturneReactNative, startTab, timestamps, hideBadges, emotesAsText, hideHighlights, hideAlerts, hideReplies, cookieNotice, dropsBanner, hideBits, hideBitsHeader, hideChatFollow, hidePaidPromotion, hidePaidPromotionLabel, navBar, quietHaptics, deletedMessages, firstMessage, thirdPartyBadges, pronouns, imageInfo, playerHooks, normalLatency, hideButtons, videoStats, reload, landscape, speed, sleepTimer, keepPlace, backClosesPlayer, muteLock, keepLatency, weakNetwork, fillScreen, gestures, playlistProxy, supportChannels, adNotice, appName, vodChapters, clipDownload, evenSound, skipMuted, channelMemory, hideLength, homeTabs, hideHomeSections, hideRecommended, followingOrder, appShortcuts, continueWatching, hideClips, watch, streamRhythm, pipLinks, rnAnswers)
+        adId, recentSearches, cleanLinks, backgroundAudio, audioOnly, adServer, usageReports, linkTracking, crashReports, anrWatchdog, comscore, experimentRefresh, engage, surveys, nielsen, nextVideo, feedAutoplay, updatePrompts, shippedScreens, channelPoints, defaultQuality, latency, upsells, upsellsSignup, webPageErrors, signedOut, chatLook, chatImageSize, chatFilters, recentMessages, mentions, streamerNotes, fullReplies, keepKeyboard, messageMenu, translate, chatSearch, userNotes, chatLayers, drops, danmaku, danmakuButton, danmakuTranslate, thirdPartyEmotes, stitchedAds, clientVideoAds, coverStreamAds, exactCounts, matureWarning, raids, amoled, nocturne, clearStage, streamTint, readableNames, nocturneCompose, nocturneReactNative, startTab, timestamps, hideBadges, emotesAsText, hideHighlights, hideAlerts, hideReplies, cookieNotice, dropsBanner, hideBits, hideBitsHeader, hideChatFollow, hidePaidPromotion, hidePaidPromotionLabel, navBar, quietHaptics, deletedMessages, firstMessage, thirdPartyBadges, pronouns, imageInfo, playerHooks, normalLatency, hideButtons, videoStats, reload, landscape, speed, sleepTimer, keepPlace, backClosesPlayer, muteLock, keepLatency, weakNetwork, ignoreCutout, fillScreen, gestures, playlistProxy, supportChannels, adNotice, appName, vodChapters, clipDownload, evenSound, skipMuted, channelMemory, hideLength, homeTabs, hideHomeSections, hideRecommended, followingOrder, appShortcuts, continueWatching, hideClips, watch, streamRhythm, pipLinks, rnAnswers)
 }
 
 /** Rows that turn several switches on at once, shown first on their group's page. */

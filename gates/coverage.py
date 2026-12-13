@@ -306,7 +306,7 @@ def drive_settings(serial, adb):
     tap(serial, adb, "Undo")
     tap(serial, adb, "Back")
     # A list: its field keeps what is typed, one entry per line.
-    tap(serial, adb, "Chat")
+    scroll_to(serial, adb, "Chat")
     # Below Enjoy chat's row, which may push it under the screen's edge.
     scroll_to(serial, adb, "A word or phrase per line")
     adb("shell", "input", "text", "spoiler")
@@ -314,6 +314,8 @@ def drive_settings(serial, adb):
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     time.sleep(1)
     tap(serial, adb, "Back")
+    adb("shell", "input", "swipe", 540, 600, 540, 1900, 300)
+    time.sleep(1)
     tap(serial, adb, "Search settings")
     search_for(adb, "self", "Self-repair")
     tap(serial, adb, "Self-repair")

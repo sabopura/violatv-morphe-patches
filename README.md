@@ -35,7 +35,7 @@ Patches for the Twitch Android app, for use with [Morphe](https://github.com/Mor
 - **Appearance**: a calmer dark and light theme with readable chat names, player tools by the message box, and optional ambient tinting from the stream.
 - **Home, layout and privacy**: a tidier home, custom channel alerts and morning digests, no Turbo or subscription upsells, no analytics or tracking, and self-repair if a feature fails.
 
-There are 114 features in all. Most can be switched one by one in ViolaTV's settings, without patching again. Every setting says what it does, and the chat, danmaku, home and player pages show a preview of your changes.
+There are 115 features in all. Most can be switched one by one in ViolaTV's settings, without patching again. Every setting says what it does, and the chat, danmaku, home and player pages show a preview of your changes.
 
 ### Ways to start
 
@@ -102,7 +102,7 @@ At the top of the settings, three rows each turn several features on in one tap.
 
 </details>
 <details>
-<summary>Player (29)</summary>
+<summary>Player (30)</summary>
 
 - **Open live streams in the Android player**: Opens live channels in Twitch's Android player, where ViolaTV's playback and ad features work, instead of the newer player Twitch moves some accounts to.
 - **Keep playing audio when you leave the app**: Keeps a stream's audio playing when you leave Twitch, unless you choose otherwise for Background Audio in Twitch's Preferences.
@@ -122,6 +122,7 @@ At the top of the settings, three rows each turn several features on in one tap.
 - **Add mute and screen lock to the player** (off by default): Adds Mute and Lock the screen to the player's settings. While locked, touches and the back key do nothing until you hold the lock's button; closing the player unlocks too.
 - **Hold the delay at a set time** (off by default): Keeps a live stream's delay behind the broadcaster near the chosen value by playing a little faster (1.1x) or slower (0.9x) instead of jumping.
 - **Ride out a weak connection** (off by default): When the signal drops (on a train or in a lift), the player plays what it has already loaded, then waits where it is and goes on by itself when the signal is back, instead of going back and standing still until you tap. When the stream stops to load for 4 seconds, it plays only the sound for a while, which needs far less data, with a short note; then the picture comes back by itself, and a live stream catches up with the broadcaster the way Twitch does. If it stops again soon after, the sound plays longer the next time.
+- **Use the camera cutout area in landscape** (off by default): Removes the black bar beside the camera cutout in landscape streams, including when chat sits next to the video, without cropping the picture.
 - **Fill the screen in landscape** (off by default): When a stream fills the screen in landscape, shows it without the black bars at the sides, reaching into the camera cutout; a little of the top and bottom is cut off.
 - **Set seek steps, swipe for brightness and volume** (off by default): Rewind and fast forward in videos (the buttons, double taps and the media notification) jump by the seconds chosen here. In landscape, dragging up or down on the left of a stream sets the brightness, on the right the volume.
 - **Add chapters to videos** (off by default): Adds a Chapters row to the player's settings of a video: the games and categories the broadcaster played, with their start times. A tap on one jumps there.

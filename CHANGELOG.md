@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1 (2026-12-13)
+
+### New Features
+
+- **Use the camera cutout area in landscape:** Remove the black bar beside the camera cutout in landscape streams, including when chat sits next to the video, without cropping the picture.
+
+### Updated App Support
+
+- **Twitch:** Supports `32.4.0` and `32.3.0`, with every feature working on both.
+
 ## 1.4.0 (2026-12-13)
 
 ### New Features
