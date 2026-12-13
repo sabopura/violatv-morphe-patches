@@ -180,11 +180,16 @@ def close_floating_players(adb):
 
 
 def screen(adb):
-    """The views on the screen now (uiautomator's dump)."""
-    adb("shell", "uiautomator", "dump", "/sdcard/violatv-ui.xml")
-    xml = adb("shell", "cat", "/sdcard/violatv-ui.xml")
-    # Parsed as XML: a text or description may hold ">", which cuts a regular expression's node short.
-    return list(ElementTree.fromstring(xml[xml.index("<"):]).iter("node")) if "<" in xml else []
+    """The views on the screen now (uiautomator's dump), clearing stale dumps first."""
+    for _ in range(3):
+        adb("shell", "rm", "-f", "/sdcard/violatv-ui.xml")
+        adb("shell", "uiautomator", "dump", "/sdcard/violatv-ui.xml")
+        xml = adb("shell", "cat", "/sdcard/violatv-ui.xml")
+        if "<" in xml:
+            # Parsed as XML: a text or description may hold ">", which cuts a regular expression's node short.
+            return list(ElementTree.fromstring(xml[xml.index("<"):]).iter("node")) if "<" in xml else []
+        time.sleep(1)
+    return []
 
 
 def texts(adb):
@@ -432,6 +437,13 @@ def drive_settings(serial, adb):
     adb("shell", "rm", "-f", "/sdcard/Download/violatv-settings*.json", "/sdcard/Download/violatv-log-*.txt")
 
 
+def total_lines(xml_report):
+    """Total executable lines in JaCoCo XML report (0 means nothing was measured)."""
+    root = ElementTree.parse(xml_report).getroot()
+    return sum(1 for package in root.iter("package") for source in package.iter("sourcefile")
+               for line in source.iter("line") if int(line.get("ci")) > 0 or int(line.get("mi")) > 0)
+
+
 def missed_lines(xml_report):
     """`Class.java:12` for every line no test ran (JaCoCo's line coverage: one instruction run is enough)."""
     root = ElementTree.parse(xml_report).getroot()
@@ -466,6 +478,9 @@ def main(argv):
     rows = list(csv.DictReader(open(out / "coverage.csv", encoding="utf-8")))
     for row in rows:
         print(f"  {row['CLASS']}: lines {row['LINE_COVERED']} covered, {row['LINE_MISSED']} missed")
+    if total_lines(out / "coverage.xml") == 0:
+        print("G3 FAIL: coverage report holds 0 executable lines, so nothing was verified")
+        return 2
     missed = missed_lines(out / "coverage.xml")
     for line in missed:
         print(f"  NOT RUN {line}")

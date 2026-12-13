@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 (2026-12-13)
+
+### New Features
+
+- **Danmaku:** Pick a custom text color (with an automatic white outline on dark colors), filter danmaku to text-only or emote-only messages, and translate danmaku automatically while keeping emotes intact.
+
+### Updated App Support
+
+- **Twitch:** Add support for `32.4.0` alongside `32.3.0`, with every feature working on both. `32.2.0` is no longer in the declared versions (ViolaTV supports the latest Twitch and the one before it).
+
 ## 1.3.0 (2026-12-10)
 
 ### New Features
