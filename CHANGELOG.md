@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 (2026-12-18)
+
+### Bug Fixes
+
+- **Live captions:** Turning live captions off from the player menu now stays off when switching to another stream or restarting the app, until you turn it back on from the player menu or ViolaTV Settings. The menu row now reads "Live captions: Off" and hides "Transcribe last 30s" immediately while off.
+
 ## 1.5.1 (2026-12-18)
 
 ### New Features

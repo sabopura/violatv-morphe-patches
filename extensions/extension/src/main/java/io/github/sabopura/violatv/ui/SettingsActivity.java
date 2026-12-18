@@ -1075,6 +1075,7 @@ public final class SettingsActivity extends Activity {
             choices.setVisibility(on ? View.VISIBLE : View.GONE);
             changed();
             if (on && feature == Features.INTERFACE_WATCH) Watch.askToNotify(this);
+            if (on && feature == Features.PLAYBACK_LIVE_CAPTIONS) LiveCaptions.resumeFromSettings(this);
             String what = quoted(title(feature)) + (on ? text("をオンにしました", " is on") : text("をオフにしました", " is off"));
             confirm(what, () -> {
                 Settings.set(this, feature, !on);
