@@ -350,10 +350,10 @@ object Registry {
         group = Group.ADS,
         title = Text("Avoid ads in the stream", "配信の中の広告を避ける"),
         does = Text(
-            "When Twitch puts ads into the stream you watch, plays the same stream from a second viewing session that gets no ads, " +
-                "at the same quality where Twitch allows it (else up to 360p), and goes back to yours when the ads end.",
-            "Twitch が見ている配信の中に広告を入れたとき、広告の入らない 2 つ目の視聴で同じ配信を流します。" +
-                "画質は Twitch が許す限りそのまま（無理なときは 360p まで）で、広告が終わると元の視聴に戻ります。",
+            "When Twitch puts ads into the stream you watch, races candidate viewing sessions in parallel to play the same stream without ads, " +
+                "at full quality right away where Twitch allows it (or bridging at 360p and upgrading automatically mid-break as soon as a full-quality session is ready), and goes back to yours when the ads end.",
+            "Twitch が見ている配信の中に広告を入れたとき、複数の候補を並列に試して、広告の入らない 2 つ目の視聴で同じ配信を流します。" +
+                "画質は Twitch が許す限り最初からそのまま（無理なときは 360p で即座につなぎ、高画質の準備ができ次第、広告の途中でも自動で昇格します）で、広告が終わると元の視聴に戻ります。",
         ),
         doesNot = Text(
             "Doesn't change your own viewing session: watch time, channel points and Drops are recorded on it as usual. " +
@@ -405,16 +405,16 @@ object Registry {
         group = Group.ADS,
         title = Text("Cover ads in the stream", "配信の中の広告を隠す"),
         does = Text(
-            "While an ad inside the stream plays (one \"Avoid ads in the stream\" couldn't avoid, or any while that is off), turns its " +
+            "Skips overlaid audio and display ad cues over live video, and while a stitched ad inside the stream plays (one \"Avoid ads in the stream\" couldn't avoid, or any while that is off), turns its " +
                 "sound off and covers the video and Twitch's countdown with a quiet notice (and a shortcut to the ad-free proxy setting while that is off). " +
                 "The sound comes back as it was when the stream returns.",
-            "配信の中の広告が流れる間（「配信の中の広告を避ける」で避けられなかったとき、またはそれがオフのとき）、音を消し、" +
+            "ライブ映像に重ねて届く音声広告・縮小枠広告の合図を遮断し、配信の中の広告が流れる間（「配信の中の広告を避ける」で避けられなかったとき、またはそれがオフのとき）は音を消し、" +
                 "映像と Twitch のカウントダウン表示を静かな案内画面で隠します（プロキシがオフのときは設定への案内も出します）。" +
                 "配信に戻ると、音は元のとおりに戻ります。",
         ),
         doesNot = Text(
-            "Doesn't skip the ad: it still plays for its length, and Twitch counts it as watched, as usual.",
-            "広告を飛ばしはしません。広告は最後まで流れ、Twitch はいつもどおり見たものとして数えます。",
+            "Doesn't skip an ad inside the stream itself: that break still plays muted for its length and counts as watched, while overlaid audio and display ad cues are stopped before they start.",
+            "配信の映像自体に入った広告は飛ばしません（消音のまま最後まで流れ、見たものとして数えられます。ライブ映像に重ねる音声・縮小枠広告は始まる前に止めます）。",
         ),
         destinations = listOf(),
         control = Control.SWITCH,

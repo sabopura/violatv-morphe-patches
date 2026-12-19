@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.3 (2026-12-19)
+
+### New Features
+
+- **Faster ad avoidance and automatic quality recovery:** Check ad-free stream sources at the same time instead of one by one, without sending Android device details on fallback requests. If a lower-resolution stream takes over first to skip an ad right away, playback switches up to full quality automatically during the break as soon as a full-resolution stream is ready.
+- **Audio and side-banner ads over live streams:** Block audio ads and shrunk-video banner ads that play over live streams while "Cover ads in the stream" is on, except on channels you support.
+
+### Bug Fixes
+
+- **Stream ads:** Fixed ads still showing up right after opening a stream when an ad-free stream became ready a moment later, fixed ad-free streams dropping back to the ad mid-break, and kept optional ad-free proxies from being skipped after a slow check.
+
 ## 1.5.2 (2026-12-18)
 
 ### Bug Fixes

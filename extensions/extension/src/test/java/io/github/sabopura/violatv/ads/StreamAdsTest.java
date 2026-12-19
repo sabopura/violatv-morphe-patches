@@ -83,6 +83,7 @@ public class StreamAdsTest {
         handler.setAccessible(true);
         handler.set(null, main);
         StitchedAds.PLAYER_AD_EPOCH.clear();
+        StreamAds.lastMafId = null;
         io.github.sabopura.violatv.core.Switches.list(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS);
     }
 
@@ -793,6 +794,57 @@ public class StreamAdsTest {
             hear("player", supported);
             assertEquals("2", supported.getString("X-TV-TWITCH-AD-POD-LENGTH"));
             assertEquals("0", supported.getString("X-TV-TWITCH-AD-POD-POSITION"));
+        }
+    }
+
+    @Test
+    public void multiAdFormatAudioAndDisplayCuesAreSkippedExceptWhenOffOrOnASupportedChannel() throws Exception {
+        JSONObject maf = cue("CLASS", StreamAds.MAF, "ID", "maf-1");
+        try (MockedStatic<StreamAds> ads = mockStatic(StreamAds.class, CALLS_REAL_METHODS);
+             MockedStatic<Support> support = mockStatic(Support.class, CALLS_REAL_METHODS)) {
+            ads.when(() -> StreamAds.mediaOf(any())).thenReturn("media");
+            ads.when(() -> StreamAds.media(any())).thenReturn("media");
+            support.when(() -> Support.pathOf("media")).thenReturn("https://usher.ttvnw.net/api/channel/hls/cohhcarnage.m3u8");
+
+            // Native & RN players skip twitch-maf-ad when A2 (ADS_COVER) is on; duplicate ID is still skipped without double-counting ADS_SKIPPED.
+            try (MockedStatic<io.github.sabopura.violatv.core.Totals> totals = mockStatic(io.github.sabopura.violatv.core.Totals.class)) {
+                assertTrue("native player skips MAF audio/squeezeback ad cue when A2 is on", StreamAds.cue("player", maf));
+                assertTrue("duplicate MAF ID is still skipped", StreamAds.cue("player", maf));
+                totals.verify(() -> io.github.sabopura.violatv.core.Totals.add(io.github.sabopura.violatv.core.Totals.ADS_SKIPPED), times(1));
+                assertTrue("RN player skips MAF audio/squeezeback ad cue when A2 is on", StreamAds.rnCue("slot", "{\"CLASS\":\"twitch-maf-ad\"}"));
+                totals.verify(() -> io.github.sabopura.violatv.core.Totals.add(io.github.sabopura.violatv.core.Totals.ADS_SKIPPED), times(2));
+            }
+
+            // Supported channel (A8) lets MAF cues play as Twitch's on both native and RN players,
+            // including when A1 is off on the native player (path is #EXTM3U with RENDITIONS empty so channel is null).
+            Switches.list(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS, "cohhcarnage");
+            assertFalse("supported channel allows native MAF cue", StreamAds.cue("player", maf));
+            assertFalse("supported channel allows RN MAF cue", StreamAds.rnCue("slot", "{\"CLASS\":\"twitch-maf-ad\"}"));
+            support.when(() -> Support.pathOf("media")).thenReturn("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nhttps://a/b.m3u8\n");
+            Switches.set(Features.ADS_STITCHED, false);
+            assertFalse("unknown #EXTM3U channel with non-empty A8 list steps aside when A1 is off", StreamAds.cue("player", maf));
+            Switches.list(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS, "@");
+            assertTrue("blank/@-only A8 list still skips MAF on #EXTM3U when A1 is off", StreamAds.cue("player", maf));
+            Switches.set(Features.ADS_SUPPORT_CHANNELS, false);
+            Switches.list(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS, "cohhcarnage");
+            assertTrue("A8 off still skips MAF on #EXTM3U when A1 is off", StreamAds.cue("player", maf));
+            Switches.set(Features.ADS_SUPPORT_CHANNELS, true);
+            support.when(() -> Support.pathOf("media")).thenThrow(new IllegalStateException("broken pathOf"));
+            assertTrue("broken pathOf fails A8 rather than A2 and still skips MAF", StreamAds.cue("player", maf));
+            assertTrue(Guard.failed(Features.ADS_SUPPORT_CHANNELS));
+            assertFalse(Guard.failed(Features.ADS_COVER));
+            Field failed = Guard.class.getDeclaredField("FAILED");
+            failed.setAccessible(true);
+            Arrays.fill((boolean[]) failed.get(null), false);
+            Switches.set(Features.ADS_STITCHED, true);
+            Switches.list(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS);
+            support.when(() -> Support.pathOf("media")).thenReturn("https://usher.ttvnw.net/api/channel/hls/cohhcarnage.m3u8");
+
+            // Cover off (even if StitchedAds A1 is still on): MAF cues pass through untouched, matching Registry.kt (G6).
+            switches(false);
+            assertFalse("cover off leaves native MAF cue untouched even while A1 is on", StreamAds.cue("player", maf));
+            assertFalse("cover off leaves RN MAF cue untouched even while A1 is on", StreamAds.rnCue("slot", "{\"CLASS\":\"twitch-maf-ad\"}"));
+            assertFalse(StreamAds.cue("player", cue("CLASS", StreamAds.SOURCE, "X-TV-TWITCH-STREAM-SOURCE", "live")));
         }
     }
 

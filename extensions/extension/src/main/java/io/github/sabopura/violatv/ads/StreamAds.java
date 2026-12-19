@@ -41,18 +41,20 @@ import io.github.sabopura.violatv.core.Trace;
 import io.github.sabopura.violatv.ui.SettingsActivity;
 
 /**
- * Feature A2. An ad that is part of the stream (one feature A1 could not avoid) is announced to the
- * player by a cue in the playlist, and Twitch shows its own ad bar (the countdown, Learn more, progress bar,
- * mute icon) over the video while it plays. While the switch is on, the player's sound goes off from the cue
+ * Feature A2. Overlaid Multi-Ad Format cues (audio ads and squeezeback display ads over live video) are stopped
+ * before the player starts them, while an ad stitched into the stream itself (one feature A1 could not avoid) is
+ * announced by a cue in the playlist and Twitch shows its own ad bar (countdown, Learn more, progress bar, mute
+ * icon) over the video while it plays. While the switch is on, the player's sound goes off from a stitched cue
  * until the stream is back (or the ads' own length has passed), and the ad bar's area and widgets are covered
  * with a quiet notice (offering a shortcut to ViolaTV's ad-free proxy setting while off) so neither the ad nor
- * Twitch's overlay is seen, heard or tapped by mistake. The ad still plays for its length: Twitch counts it as
- * watched, as it would.
+ * Twitch's overlay is seen, heard or tapped by mistake. A stitched ad still plays for its length and counts as watched.
  */
 public final class StreamAds {
     private static final int FEATURE = Features.ADS_COVER;
     static final String STITCHED = "twitch-stitched-ad";
     static final String SOURCE = "twitch-stream-source";
+    static final String MAF = "twitch-maf-ad";
+    static volatile String lastMafId;
     /** The React Native player's playback, whose cues come as text. */
     static final String RN_SLOT = "com.twitchrn.player.PlaybackSlot";
     /** The longest a break is taken to last, as Twitch's longest breaks; then the sound comes back anyway. */
@@ -196,15 +198,51 @@ public final class StreamAds {
     private StreamAds() {
     }
 
-    /** Hook (SkipIf at the entry of the player's cue handler, which never skips): an ad starts, or the stream is back. */
+    /** Hook (SkipIf at the entry of the player's cue handler, which skips multi-ad format cues and listens for ad breaks). */
     public static boolean cue(Object player, JSONObject cue) {
         try {
-            if (on()) heard(player, cue);
-            if (StitchedAds.on()) syncAdCue(player, cue, true);
+            return handleCue(player, cue, true);
         } catch (Throwable error) {
             Guard.failed(FEATURE, error);
+            return false;
         }
+    }
+
+    private static boolean handleCue(Object player, JSONObject cue, boolean normalize) {
+        if (on()) {
+            if (skipMaf(player, cue)) return true;
+            heard(player, cue);
+        }
+        if (StitchedAds.on()) syncAdCue(player, cue, normalize);
         return false;
+    }
+
+    /** Skips Multi-Ad Format cues (audio ads and squeezeback stream display ads) unless the viewer supports the channel. */
+    static boolean skipMaf(Object player, JSONObject cue) {
+        if (!MAF.equals(cue.optString("CLASS"))) return false;
+        if (supportedOrUnknownLiveChannel(player)) return false;
+        String id = cue.optString("ID");
+        if (id.isEmpty() || !id.equals(lastMafId)) {
+            lastMafId = id;
+            Totals.add(Totals.ADS_SKIPPED);
+            Trace.note(FEATURE, "a multi-ad format cue (audio or display ad over live video) was skipped");
+        }
+        return true;
+    }
+
+    private static boolean supportedOrUnknownLiveChannel(Object player) {
+        try {
+            if (!Support.on()) return false;
+            String channel = Support.channelOfPlayer(media(player));
+            if (channel != null) return Support.watches(channel);
+            for (String name : Settings.words(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS)) {
+                if (!Support.normal(name).isEmpty()) return true;
+            }
+            return false;
+        } catch (Throwable error) {
+            Guard.failed(Features.ADS_SUPPORT_CHANNELS, error);
+            return false;
+        }
     }
 
     private static void syncAdCue(Object player, JSONObject cue, boolean normalize) {
@@ -272,16 +310,14 @@ public final class StreamAds {
     }
 
     /**
-     * Hook (SkipIf at the entry of the React Native player's ad cue router, which never skips): the same cues
+     * Hook (SkipIf at the entry of the React Native player's ad cue router, which skips multi-ad format cues): the same cues
      * as the native player's, as JSON text. That player (when the native player feature is off) has no ad bar
      * of Twitch's Android screens, so its video view is covered instead.
      */
     public static boolean rnCue(Object slot, String cue) {
         try {
             if ((on() || StitchedAds.on()) && cue != null && cue.contains("\"CLASS\"")) {
-                JSONObject parsed = new JSONObject(cue);
-                if (on()) heard(slot, parsed);
-                if (StitchedAds.on()) syncAdCue(slot, parsed, false);
+                return handleCue(slot, new JSONObject(cue), false);
             }
         } catch (Throwable error) {
             Guard.failed(FEATURE, error);
