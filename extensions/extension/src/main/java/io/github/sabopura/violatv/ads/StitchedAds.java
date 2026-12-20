@@ -345,7 +345,9 @@ public final class StitchedAds {
             if (usher == null || !usher.contains(".m3u8")) return false;
             rendition = RENDITIONS.get(url);
             boolean on = on();
-            master = rendition == null && on && channelOf(usher) != null;
+            boolean trackSupport = !on && !Guard.failed(FEATURE) && Support.on() && StreamAds.on()
+                    && Settings.words(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS).length > 0;
+            master = rendition == null && (on || trackSupport) && channelOf(usher) != null;
             // Off, a playlist is left to IVS, unless the player already plays another session's numbering.
             if (rendition == null ? !master : !on && !rendition.renumbered) return false;
         } catch (Throwable error) {
@@ -375,6 +377,7 @@ public final class StitchedAds {
 
     /** The channel a master playlist's [url] is for (Twitch's usher), or null for any other address. */
     static String channelOf(String url) {
+        if (url == null) return null;
         URI uri;
         try {
             uri = new URI(url);

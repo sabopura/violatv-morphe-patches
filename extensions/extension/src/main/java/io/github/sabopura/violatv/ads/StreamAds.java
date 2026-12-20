@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import io.github.sabopura.violatv.core.ByIdentity;
 import io.github.sabopura.violatv.core.Features;
 import io.github.sabopura.violatv.core.Guard;
 import io.github.sabopura.violatv.core.Settings;
@@ -76,6 +77,8 @@ public final class StreamAds {
     private static Handler main;
     /** Players whose break is on a channel the viewer supports (A8), until when at most; their ads and ad bar stay as Twitch's. */
     private static final Map<Object, Long> ASIDE = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The live channel each React Native PlaybackSlot last loaded via setStreamUrl, by slot identity. */
+    static final ByIdentity<String> RN_CHANNELS = new ByIdentity<>();
 
     /** A break on one player: whether its sound was off before, and what turns it back on in time. */
     static final class Break {
@@ -220,7 +223,7 @@ public final class StreamAds {
     /** Skips Multi-Ad Format cues (audio ads and squeezeback stream display ads) unless the viewer supports the channel. */
     static boolean skipMaf(Object player, JSONObject cue) {
         if (!MAF.equals(cue.optString("CLASS"))) return false;
-        if (supportedOrUnknownLiveChannel(player)) return false;
+        if (supportedLiveChannel(player)) return false;
         String id = cue.optString("ID");
         if (id.isEmpty() || !id.equals(lastMafId)) {
             lastMafId = id;
@@ -230,32 +233,27 @@ public final class StreamAds {
         return true;
     }
 
-    private static boolean supportedOrUnknownLiveChannel(Object player) {
-        try {
-            if (!Support.on()) return false;
-            String channel = Support.channelOfPlayer(media(player));
-            if (channel != null) return Support.watches(channel);
-            for (String name : Settings.words(Features.LIST_ADS_SUPPORT_CHANNELS_CHANNELS)) {
-                if (!Support.normal(name).isEmpty()) return true;
-            }
-            return false;
-        } catch (Throwable error) {
-            Guard.failed(Features.ADS_SUPPORT_CHANNELS, error);
-            return false;
-        }
+    /** The live channel [player] plays: IVS's path when it holds one, else the channel RN's setStreamUrl gave the slot. */
+    static String channelOf(Object player) {
+        String channel = Support.channelOfPlayer(media(player));
+        return channel != null ? channel : RN_CHANNELS.get(player);
+    }
+
+    private static boolean supportedLiveChannel(Object player) {
+        return Support.watchesPlayer(media(player)) || Support.watches(RN_CHANNELS.get(player));
     }
 
     private static void syncAdCue(Object player, JSONObject cue, boolean normalize) {
         try {
             String kind = cue.optString("CLASS");
             if (STITCHED.equals(kind)) {
-                String channel = Support.channelOfPlayer(media(player));
+                String channel = channelOf(player);
                 if (!Support.watches(channel)) {
                     StitchedAds.notePlayerAdCue(channel);
                     if (normalize) singleAdPod(cue);
                 }
             } else if (SOURCE.equals(kind) && "live".equals(cue.optString("X-TV-TWITCH-STREAM-SOURCE"))) {
-                StitchedAds.notePlayerLiveCue(Support.channelOfPlayer(media(player)));
+                StitchedAds.notePlayerLiveCue(channelOf(player));
             }
         } catch (Throwable error) {
             Guard.failed(Features.ADS_STITCHED, error);
@@ -290,7 +288,7 @@ public final class StreamAds {
         String kind = cue.optString("CLASS");
         if (STITCHED.equals(kind)) {
             long millis = breakMillis(cue);
-            if (Support.watchesPlayer(media(player))) {
+            if (supportedLiveChannel(player)) {
                 long now = StitchedAds.now();
                 Long before = ASIDE.put(player, now + millis);
                 if (before == null || before < now) {
@@ -325,6 +323,20 @@ public final class StreamAds {
         return false;
     }
 
+    /** Hook (SkipIf at the entry of React Native PlaybackSlot.setStreamUrl, which never skips): notes the slot's live channel. */
+    public static boolean rnLoading(Object slot, String url) {
+        try {
+            loading(slot);
+            if (url != null && (on() || StitchedAds.on() || Support.on())) {
+                String channel = StitchedAds.channelOf(PlaylistProxy.usherOf(url));
+                if (channel != null) RN_CHANNELS.put(slot, channel);
+            }
+        } catch (Throwable error) {
+            Guard.failed(FEATURE, error);
+        }
+        return false;
+    }
+
     /** Hook (SkipIf at the entry of the player's load, which never skips): a new stream ends any break. */
     public static boolean loading(Object player) {
         try {
@@ -332,11 +344,12 @@ public final class StreamAds {
             post(() -> end(player));
             if (!StitchedAds.PLAYER_AD_EPOCH.isEmpty()) {
                 try {
-                    StitchedAds.notePlayerLiveCue(Support.channelOfPlayer(media(player)));
+                    StitchedAds.notePlayerLiveCue(channelOf(player));
                 } catch (Throwable error) {
                     Guard.failed(Features.ADS_STITCHED, error);
                 }
             }
+            RN_CHANNELS.remove(player);
         } catch (Throwable error) {
             Guard.failed(FEATURE, error);
         }
