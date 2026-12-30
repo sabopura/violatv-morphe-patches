@@ -27,6 +27,8 @@
 2. Download the recommended **Twitch bundle** from the table above and select it in Morphe Manager (turn on **Separate app** and **App name and icon** if you want ViolaTV installed alongside official Twitch).
 3. Patch, install, and back up your signing key in Morphe Manager so future updates keep your login and settings. Open **Twitch Settings → ViolaTV** anytime.
 
+https://github.com/user-attachments/assets/86f41187-30b1-4ef9-ae34-691135af7c7f
+
 <p align="center">
   <img src="docs/images/screens.png" alt="ViolaTV settings with Favorites on the left and a live preview of the theme and chat controls on the right" width="720">
 </p>
